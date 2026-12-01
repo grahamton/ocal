@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import {addFind, addSession} from '@/shared/localDb';
 
 export class ImportService {

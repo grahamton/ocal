@@ -12,7 +12,7 @@ Rock identification app for a **74-year-old beachcomber** (the owner's dad) and 
 - Live Worker: `https://ocal-ranger.rainbowfetch-cms-auth.workers.dev`
 
 ## 🏗 Tech Stack & Architecture
-- **App:** React Native (Expo SDK 52) with Expo Router. Android first.
+- **App:** React Native (Expo SDK 54, Legacy Architecture) with Expo Router. Android first.
 - **Data:** On-device SQLite (`app/src/shared/localDb.ts`). Photos stay on the device.
 - **AI:** Claude Sonnet 5.5 through the Cloudflare Worker in `worker/`.
   - The Worker owns the prompt (`worker/src/prompt.ts`) and the card schema (`worker/src/card.ts`).

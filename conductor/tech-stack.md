@@ -5,7 +5,7 @@ deliberately small: everything lives on the phone except one AI call.
 
 | Category | Technology | Notes |
 |---|---|---|
-| App | React Native + Expo SDK 52, Expo Router | Android first (sideloaded APK). `app/` |
+| App | React Native + Expo SDK 54 (Legacy Architecture), Expo Router | Android first (Play internal testing). `app/` |
 | Data | SQLite on device (`expo-sqlite`) | `app/src/shared/localDb.ts`, DB `ocal_v2.db`. Finds + sessions stored as JSON rows. |
 | Photos | Device storage (`expo-file-system`) | Copied to `documentDirectory/images/`. Nothing uploaded except for identification. |
 | AI | Claude Sonnet 5.5 via the Anthropic SDK | Called only from the Worker. Structured output for the rock card, free text for chat. |
