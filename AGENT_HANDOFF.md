@@ -34,7 +34,7 @@
 ## Gotchas
 - **Airplane mode** drops the Wi-Fi adb link and the port forwards. Re-run `adb connect` and `adb reverse` after.
 - **New native modules** need a rebuild: `npx expo prebuild`, then `gradlew assembleDebug`.
-- **Android 16 KB page-size warning** comes from Expo SDK 52's native libraries. Harmless for now; upgrading Expo fixes it.
+- **Reanimated stays on 3.x** because `newArchEnabled` is false; Reanimated 4 needs the New Architecture. It is excluded from `expo install --check` in `app/package.json`.
 - **Worker logs:** each Claude call logs a token/cache line (`[identify] in=… cache_read=…`). The 26k-token prompt plus KB should show `cache_read`.
 
 ## Next up

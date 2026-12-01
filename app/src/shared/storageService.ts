@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import {createId} from '@/shared/id';
 import {logger} from '@/shared/LogService';
 
