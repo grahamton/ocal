@@ -1,6 +1,6 @@
 import * as FileSystem from 'expo-file-system';
 import {addFind, addSession} from '@/shared/localDb';
-import {BackupFind, restorePhoto} from './backupPhotos';
+import {BackupFind, restorePhoto} from '@/shared/export/backupPhotos';
 
 export class ImportService {
   /**

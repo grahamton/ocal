@@ -1,7 +1,7 @@
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as localDb from '@/shared/localDb';
-import {withPhotos} from './backupPhotos';
+import {withPhotos} from '@/shared/export/backupPhotos';
 
 export class ExportService {
   /**
