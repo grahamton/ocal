@@ -1,10 +1,11 @@
 import * as FileSystem from 'expo-file-system';
 import {addFind, addSession} from '@/shared/localDb';
+import {BackupFind, restorePhoto} from '@/shared/export/backupPhotos';
 
 export class ImportService {
   /**
-   * Restores data from a backup JSON file into Firestore.
-   * This is additive — it does not wipe existing data first.
+   * Restores finds (and their photos) and sessions from a backup JSON file.
+   * Additive: it doesn't wipe existing data; a find with the same id is replaced.
    */
   async restoreBackup(
     uri: string,
@@ -19,10 +20,10 @@ export class ImportService {
 
       let count = 0;
 
-      for (const find of data.finds) {
+      for (const find of data.finds as BackupFind[]) {
         try {
           if (find.id) {
-            await addFind(find);
+            await addFind(await restorePhoto(find));
             count++;
           }
         } catch (e) {

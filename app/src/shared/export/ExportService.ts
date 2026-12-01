@@ -1,11 +1,12 @@
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as localDb from '@/shared/localDb';
+import {withPhotos} from '@/shared/export/backupPhotos';
 
 export class ExportService {
   /**
-   * Generates a full fidelity JSON backup of certain database tables.
-   * Can be used for restore or manual debugging.
+   * Generates a full JSON backup of finds (with their photos) and sessions.
+   * Restore it with importService.restoreBackup, even after a reinstall.
    */
   async exportBackupJson(): Promise<string> {
     const finds = await localDb.getAllFinds(); // Updated call
@@ -14,20 +15,17 @@ export class ExportService {
     const backupData = {
       meta: {
         exportedAt: new Date().toISOString(),
-        version: 1,
+        version: 2,
         appVersion: '0.0.1',
       },
-      finds,
+      finds: await withPhotos(finds),
       sessions,
     };
 
     const fileName = `ocal_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
     const filePath = `${FileSystem.documentDirectory}${fileName}`;
 
-    await FileSystem.writeAsStringAsync(
-      filePath,
-      JSON.stringify(backupData, null, 2),
-    );
+    await FileSystem.writeAsStringAsync(filePath, JSON.stringify(backupData));
     return filePath;
   }
 

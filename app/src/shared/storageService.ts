@@ -6,9 +6,9 @@ import {logger} from '@/shared/LogService';
 // upload. Photos are copied into the app's persistent document directory
 // and referenced by their local file:// URI - nothing leaves the device.
 
-const IMAGES_DIR = `${FileSystem.documentDirectory}images/`;
+export const IMAGES_DIR = `${FileSystem.documentDirectory}images/`;
 
-const ensureImagesDir = async (): Promise<void> => {
+export const ensureImagesDir = async (): Promise<void> => {
   const dirInfo = await FileSystem.getInfoAsync(IMAGES_DIR);
   if (!dirInfo.exists) {
     await FileSystem.makeDirectoryAsync(IMAGES_DIR, {intermediates: true});

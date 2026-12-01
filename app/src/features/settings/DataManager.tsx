@@ -115,7 +115,7 @@ export function DataManager() {
                 Backup Everything (JSON)
               </Text>
               <Text style={[styles.actionDesc, {color: colors.textSecondary}]}>
-                Full restore file including sessions and edits.
+                Full restore file including photos and sessions.
               </Text>
             </View>
           </GlassView>
