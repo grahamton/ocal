@@ -7,6 +7,7 @@ All notable changes to the **Ocal** project will be documented in this file.
 ### Added
 - **Ocal photo folder:** new photos are also copied to `Pictures/Ocal`, so Google Photos lists and backs them up separately.
 - **Tappable questions** to ask Ranger Al on new rocks (`ask_al`).
+- **Backups include photos**, so a collection can be restored on a new phone or after a reinstall.
 - **"See what Al says"** button right after taking a photo.
 - **"Remove rocks with no photo"** in Settings.
 - Settings for the look (Soft / Bright sun) and how much Al says (Short / Full story).

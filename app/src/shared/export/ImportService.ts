@@ -1,5 +1,6 @@
 import * as FileSystem from 'expo-file-system';
-import {addFind, addSession, getFind} from '@/shared/localDb';
+import {addFind, addSession, getFind, updateFind} from '@/shared/localDb';
+import {BackupFind, restorePhoto} from '@/shared/export/backupPhotos';
 import {PHOTO_MISSING, photoExists} from '@/shared/storageService';
 import {FindRecord} from '@/shared/types';
 
@@ -25,8 +26,8 @@ const fromBackup = (find: OldFind): FindRecord => {
 
 export class ImportService {
   /**
-   * Restores data from a backup JSON file into the local database.
-   * This is additive — it does not wipe existing data first.
+   * Restores finds (with their photos) and sessions from a backup JSON file.
+   * Additive: it doesn't wipe existing data, and backups without photos work too.
    */
   async restoreBackup(
     uri: string,
@@ -42,12 +43,21 @@ export class ImportService {
       let count = 0;
       let missingPhotos = 0;
 
-      for (const find of data.finds) {
+      for (const find of data.finds as BackupFind[]) {
         try {
           if (!find.id) continue;
-          // Don't overwrite a rock Al has already looked at in this app.
-          if ((await getFind(find.id))?.card) continue;
-          const record = fromBackup(find);
+          // Don't overwrite a rock Al has already looked at in this app. Only
+          // bring back its photo if that went missing.
+          const existing = await getFind(find.id);
+          if (existing?.card) {
+            if (find.photoBase64 && !(await photoExists(existing.photoUri))) {
+              const {photoUri} = await restorePhoto(find);
+              await updateFind(find.id, {photoUri});
+              count++;
+            }
+            continue;
+          }
+          const record = fromBackup(await restorePhoto(find));
           if (!(await photoExists(record.photoUri))) {
             missingPhotos++;
             if (!record.card) {

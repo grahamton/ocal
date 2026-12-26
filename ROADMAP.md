@@ -8,7 +8,7 @@ What has already shipped is in [CHANGELOG.md](./CHANGELOG.md).
 - **Read Al's answer aloud.** A big "Listen" button on the rock page, for when the reading glasses are at home.
 - **Rename a rock**, for when he knows better than Al.
 - **Add another photo** of the same rock, so Al can see the other side.
-- **Fuller backups.** The backup file holds names, notes and what Al said, but not photos. Check whether Android's own app backup covers the rest; it is limited to 25 MB.
+- **Backups for big collections.** The backup file is built in memory, so hundreds of photos could be too much. Switch to a zip or folder before the collection gets that big.
 
 ## Ideas
 - **Shared collection** between dad and family, on Cloudflare D1 (data) and R2 (photos). A web page for browsing on a big screen would build on this.
