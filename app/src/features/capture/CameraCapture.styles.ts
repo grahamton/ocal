@@ -21,7 +21,7 @@ export const classes = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(0,0,0,0.6)',
   },
-  hintText: {color: '#fff', fontSize: 17, fontWeight: '700'},
+  hintText: {color: '#fff', fontSize: 18, fontWeight: '700'},
   flashOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#fff',
@@ -35,6 +35,7 @@ export const classes = StyleSheet.create({
   },
   shutterBar: {
     alignItems: 'center',
+    marginHorizontal: 0,
     justifyContent: 'center',
     paddingTop: 14,
     paddingBottom: 6,
@@ -52,7 +53,7 @@ export const classes = StyleSheet.create({
   captureLabel: {fontSize: 18, fontWeight: '800', fontFamily: 'Outfit_700Bold'},
   statusBanner: {
     position: 'absolute',
-    top: 60,
+    top: 110, // clear of the "See what Al says" button
     left: 20,
     right: 20,
     padding: 20,
@@ -62,6 +63,7 @@ export const classes = StyleSheet.create({
     zIndex: 20,
     elevation: 12,
   },
+  statusInfo: {backgroundColor: '#1f2937', borderWidth: 2, borderColor: '#9ca3af'},
   statusSuccess: {backgroundColor: '#15803d', borderWidth: 2, borderColor: '#4ade80'},
   statusError: {backgroundColor: '#b91c1c', borderWidth: 2, borderColor: '#fca5a5'},
   statusText: {
@@ -71,6 +73,7 @@ export const classes = StyleSheet.create({
     fontFamily: 'Outfit_800ExtraBold',
     textAlign: 'center',
   },
+  permissionHelp: {fontSize: 20, lineHeight: 28, textAlign: 'center'},
   permissionContainer: {flex: 1, justifyContent: 'center', padding: 32, gap: 20},
   title: {
     fontSize: 28,

@@ -19,7 +19,6 @@ export type ThemeColors = typeof PALETTE_JOURNAL;
 type ThemeContextType = {
   mode: ThemeMode;
   colors: ThemeColors;
-  toggleTheme: () => void;
   setTheme: (mode: ThemeMode) => void;
 };
 
@@ -43,16 +42,12 @@ export function ThemeProvider({children}: {children: ReactNode}) {
     AsyncStorage.setItem('ocal_theme_mode', newMode).catch(() => {});
   };
 
-  const toggleTheme = () => {
-    setTheme(mode === 'journal' ? 'high-contrast' : 'journal');
-  };
-
   const colors = useMemo(() => {
     return mode === 'journal' ? PALETTE_JOURNAL : PALETTE_HIGH_CONTRAST;
   }, [mode]);
 
   return (
-    <ThemeContext.Provider value={{mode, colors, toggleTheme, setTheme}}>
+    <ThemeContext.Provider value={{mode, colors, setTheme}}>
       {children}
     </ThemeContext.Provider>
   );

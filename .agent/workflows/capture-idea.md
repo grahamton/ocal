@@ -35,13 +35,13 @@ Use this workflow when you have a new feature idea, enhancement, or architectura
 
 5. **Update Architecture (if relevant)**
 
-   - Add a section to `ARCHITECTURE.md` linking to your research doc
+   - Add a section to `docs/tech-stack.md` linking to your research doc
    - Example: "## Future: Cloud Sync - See `docs/cloud_sync_research.md`"
 
 6. **Commit and Merge the Research**
 
    ```bash
-   git add docs/[idea-name]_research.md ROADMAP.md ARCHITECTURE.md
+   git add docs/[idea-name]_research.md ROADMAP.md docs/tech-stack.md
    git commit -m "Add [idea] research spike"
    git checkout main
    git merge spike/[idea-name] --no-ff

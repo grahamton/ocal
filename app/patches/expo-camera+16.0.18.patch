@@ -1,0 +1,15 @@
+diff --git a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+index 91d396e..6a9be72 100644
+--- a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
++++ b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
+@@ -553,7 +553,9 @@ class ExpoCameraView(
+ 
+   private fun setCameraZoom(value: Float) {
+     val maxZoomRatio = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f
+-    val targetZoomRatio = max(1f, min(maxZoomRatio, value.coerceIn(0f, 1f) * maxZoomRatio))
++    // Ocal patch: values above 1 are a plain zoom ratio (2 = 2x on every phone).
++    val requestedRatio = if (value > 1f) value else value.coerceIn(0f, 1f) * maxZoomRatio
++    val targetZoomRatio = max(1f, min(maxZoomRatio, requestedRatio))
+     camera?.cameraControl?.setZoomRatio(targetZoomRatio)
+   }
+ 

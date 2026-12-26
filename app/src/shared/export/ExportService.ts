@@ -23,7 +23,8 @@ export class ExportService {
     };
 
     const fileName = `ocal_backup_${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-    const filePath = `${FileSystem.documentDirectory}${fileName}`;
+    // Cache, not documents: with photos these are big, and Android can clear them.
+    const filePath = `${FileSystem.cacheDirectory}${fileName}`;
 
     await FileSystem.writeAsStringAsync(filePath, JSON.stringify(backupData));
     return filePath;

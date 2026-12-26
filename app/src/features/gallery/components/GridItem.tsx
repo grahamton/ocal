@@ -1,43 +1,32 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View, Image} from 'react-native';
-import {LinearGradient} from 'expo-linear-gradient';
 import {Ionicons} from '@expo/vector-icons';
-import {StatusIcon} from '@/shared/components/StatusIcon';
 import {FindRecord} from '@/shared/types';
+import {PHOTO_MISSING} from '@/shared/storageService';
 import {ThemeColors} from '@/shared/ThemeContext';
 
 interface Props {
   item: FindRecord;
-  isSelected?: boolean;
   cardWidth: number;
   colors: ThemeColors;
-  mode: string;
   onPress: () => void;
-  onLongPress?: () => void;
 }
+
+const noNameLabel = ({status, aiError}: FindRecord) => {
+  if (aiError === PHOTO_MISSING) return 'No photo';
+  if (status === 'ai_analysis_failed') return 'Al needs another try';
+  if (status === 'cataloged' || status === 'archived') return 'Unnamed rock';
+  return aiError ? 'Waiting for Al' : 'Al is looking...';
+};
 
 export function GridItem({
   item,
-  isSelected = false,
   cardWidth,
   colors,
-  mode,
   onPress,
-  onLongPress,
 }: Props) {
   const aiResult = item.card ?? null;
-  const displayLabel = item.label || aiResult?.name || (item.aiError ? 'Waiting for signal' : 'Al is looking...');
-
-  const formatDate = (timestamp: string) => {
-    const date = new Date(timestamp);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.toDateString() === today.toDateString()) return 'Today';
-    if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-    return date.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
-  };
+  const displayLabel = item.label || aiResult?.name || noNameLabel(item);
 
   return (
     <TouchableOpacity
@@ -46,39 +35,24 @@ export function GridItem({
         {
           width: cardWidth,
           backgroundColor: colors.card,
-          borderColor: isSelected ? colors.accent : colors.border,
+          borderColor: colors.border,
         },
-        isSelected && {borderWidth: 3},
       ]}
       activeOpacity={0.85}
-      onLongPress={onLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${displayLabel}${item.favorite ? ', favorite' : ''}`}
       onPress={onPress}>
-      <Image source={{uri: item.photoUri}} style={styles.image} />
-
-      <LinearGradient
-        colors={['transparent', 'rgba(0,0,0,0.3)']}
-        style={styles.gradientOverlay}
-      />
+      {item.aiError === PHOTO_MISSING ? (
+        <View style={[styles.image, styles.noPhoto]}>
+          <Ionicons name="image-outline" size={56} color={colors.textSecondary} />
+        </View>
+      ) : (
+        <Image source={{uri: item.photoUri}} style={styles.image} />
+      )}
 
       {item.favorite && (
         <View style={styles.favoriteBadge}>
-          <Ionicons name="star" size={16} color="#fbbf24" />
-        </View>
-      )}
-
-      {isSelected && (
-        <View style={styles.selectionOverlay}>
-          <Ionicons name="checkmark-circle" size={32} color={colors.accent} />
-        </View>
-      )}
-
-      {!aiResult && !isSelected && (
-        <View style={styles.roughIconContainer}>
-          <StatusIcon
-            status="rough"
-            size={40}
-            theme={mode === 'high-contrast' ? 'beach' : 'journal'}
-          />
+          <Ionicons name="star" size={24} color="#fbbf24" />
         </View>
       )}
 
@@ -87,12 +61,6 @@ export function GridItem({
           style={[styles.titleText, {color: colors.text}]}
           numberOfLines={3}>
           {displayLabel}
-        </Text>
-
-        <Text
-          style={[styles.sessionText, {color: colors.textSecondary}]}
-          numberOfLines={1}>
-          {formatDate(item.timestamp)}
         </Text>
       </View>
     </TouchableOpacity>
@@ -116,41 +84,18 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 1,
   },
-  gradientOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '40%',
-  },
+  noPhoto: {alignItems: 'center', justifyContent: 'center'},
   favoriteBadge: {
     position: 'absolute',
     top: 8,
     left: 8,
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(0,0,0,0.6)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 5,
-  },
-  selectionOverlay: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    zIndex: 10,
-  },
-  roughIconContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   cardBody: {
     padding: 12,
@@ -160,13 +105,5 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     fontSize: 18,
     fontFamily: 'Outfit_800ExtraBold',
-  },
-  locationText: {
-    fontWeight: '600',
-    fontSize: 14,
-  },
-  sessionText: {
-    fontWeight: '500',
-    fontSize: 12,
   },
 });

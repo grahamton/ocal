@@ -1,0 +1,34 @@
+diff --git a/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt b/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
+index f522e05..fa03155 100644
+--- a/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
++++ b/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
+@@ -50,7 +50,12 @@ class CreateAsset @JvmOverloads constructor(
+     val contentResolver = context.contentResolver
+     val mimeType = MediaLibraryUtils.getMimeType(contentResolver, mUri)
+     val filename = mUri.lastPathSegment
+-    val path = MediaLibraryUtils.getRelativePathForAssetType(mimeType, true)
++    // Ocal: saveToLibraryAsync writes to Pictures/Ocal, so Google Photos shows its own folder.
++    val path = if (resolveWithAdditionalData) {
++      MediaLibraryUtils.getRelativePathForAssetType(mimeType, true)
++    } else {
++      "${MediaLibraryUtils.getRelativePathForAssetType(mimeType, false)}/Ocal"
++    }
+ 
+     val contentUri = MediaLibraryUtils.mimeTypeToExternalUri(mimeType)
+     val contentValues = ContentValues().apply {
+@@ -113,12 +118,13 @@ class CreateAsset @JvmOverloads constructor(
+   private fun createAssetFileLegacy(): File {
+     val localFile = File(mUri.path!!)
+ 
+-    val destDir = MediaLibraryUtils.getEnvDirectoryForAssetType(
++    val baseDir = MediaLibraryUtils.getEnvDirectoryForAssetType(
+       MediaLibraryUtils.getMimeType(context.contentResolver, mUri),
+-      true
++      resolveWithAdditionalData
+     ).ifNull {
+       throw AssetFileException("Could not guess file type.")
+     }
++    val destDir = if (resolveWithAdditionalData) baseDir else File(baseDir, "Ocal").apply { mkdirs() }
+ 
+     val destFile = MediaLibraryUtils.safeCopyFile(localFile, destDir)
+     if (!destDir.exists() || !destFile.isFile) {
