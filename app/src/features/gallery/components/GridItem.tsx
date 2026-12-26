@@ -16,6 +16,12 @@ interface Props {
   onLongPress?: () => void;
 }
 
+const noNameLabel = ({status, aiError}: FindRecord) => {
+  if (status === 'ai_analysis_failed') return 'Al needs another try';
+  if (status === 'cataloged' || status === 'archived') return 'Unnamed rock';
+  return aiError ? 'Waiting for Al' : 'Al is looking...';
+};
+
 export function GridItem({
   item,
   isSelected = false,
@@ -26,7 +32,7 @@ export function GridItem({
   onLongPress,
 }: Props) {
   const aiResult = item.card ?? null;
-  const displayLabel = item.label || aiResult?.name || (item.aiError ? 'Waiting for signal' : 'Al is looking...');
+  const displayLabel = item.label || aiResult?.name || noNameLabel(item);
 
 
   return (

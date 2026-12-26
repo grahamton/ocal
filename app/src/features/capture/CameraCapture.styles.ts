@@ -63,6 +63,7 @@ export const classes = StyleSheet.create({
     zIndex: 20,
     elevation: 12,
   },
+  statusInfo: {backgroundColor: '#1f2937', borderWidth: 2, borderColor: '#9ca3af'},
   statusSuccess: {backgroundColor: '#15803d', borderWidth: 2, borderColor: '#4ade80'},
   statusError: {backgroundColor: '#b91c1c', borderWidth: 2, borderColor: '#fca5a5'},
   statusText: {
@@ -72,6 +73,7 @@ export const classes = StyleSheet.create({
     fontFamily: 'Outfit_800ExtraBold',
     textAlign: 'center',
   },
+  permissionHelp: {fontSize: 20, lineHeight: 28, textAlign: 'center'},
   permissionContainer: {flex: 1, justifyContent: 'center', padding: 32, gap: 20},
   title: {
     fontSize: 28,

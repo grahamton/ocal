@@ -48,7 +48,10 @@ export function DataManager() {
               setLoading(true);
               const res = await importService.restoreBackup(asset.uri);
               setLoading(false);
-              if (res.success) Alert.alert('Done', `Added ${res.count} rocks.`);
+              const missing = res.missingPhotos
+                ? ` ${res.missingPhotos} of them have no photo on this phone.`
+                : '';
+              if (res.success) Alert.alert('Done', `Added ${res.count} rocks.${missing}`);
               else Alert.alert('That did not work', res.error);
             },
           },
@@ -67,7 +70,8 @@ export function DataManager() {
     <View style={styles.wrap}>
       <Text style={[styles.heading, {color: colors.text}]}>Keep my rocks safe</Text>
       <Text style={[styles.desc, {color: colors.textSecondary}]}>
-        Your rocks live on this phone. Save a copy now and then.
+        A backup saves names, notes and what Al said, but not the photos. New photos are also
+        copied to your phone gallery.
       </Text>
 
       <TouchableOpacity

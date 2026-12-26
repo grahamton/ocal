@@ -3,10 +3,12 @@ import {Ionicons} from '@expo/vector-icons';
 import {useTheme} from '@/shared/ThemeContext';
 import {controls} from './CameraControls.styles';
 
-// expo-camera zoom is 0..1 of the phone's maximum, so these are gentle steps.
+// Stock expo-camera zoom is 0..1 of the phone's maximum, which differs by phone.
+// patches/expo-camera+16.0.18.patch makes values above 1 a plain multiplier.
+// Stay below 3x: phones may switch to a telephoto lens that can't focus up close.
 export const ZOOM_STEPS = [
   {label: 'Normal', value: 0},
-  {label: 'Closer', value: 0.15},
+  {label: 'Closer', value: 2},
 ];
 
 type ZoomBarProps = {zoom: number; onChange: (zoom: number) => void};

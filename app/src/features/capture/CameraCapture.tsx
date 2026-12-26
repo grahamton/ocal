@@ -1,6 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {
+  AppState,
   LayoutChangeEvent,
+  Linking,
   Text,
   TouchableOpacity,
   View,
@@ -26,7 +28,7 @@ type Props = {
 
 export function CameraCapture({onSaved}: Props) {
   const cameraRef = useRef<CameraView>(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, refreshPermission] = useCameraPermissions();
   const [saving, setSaving] = useState(false);
   const [zoom, setZoom] = useState(0);
   const [lightOn, setLightOn] = useState(false);
@@ -43,11 +45,21 @@ export function CameraCapture({onSaved}: Props) {
   const thumbnailTranslateX = useRef(new Animated.Value(0)).current;
   const [capturedUri, setCapturedUri] = useState<string | null>(null);
 
+  const statusTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Ask once, after the current status has loaded.
+  const notGranted = permission?.granted === false;
   useEffect(() => {
-    if (!permission?.granted) {
-      requestPermission();
-    }
-  }, [permission?.granted, requestPermission]);
+    if (notGranted) requestPermission();
+  }, [notGranted, requestPermission]);
+
+  // Pick up a change made in phone settings when he comes back to the app.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') refreshPermission();
+    });
+    return () => sub.remove();
+  }, [refreshPermission]);
 
   useEffect(() => {
     // Proactively request location permission on mount to avoid blocking the capture flow
@@ -150,6 +162,8 @@ export function CameraCapture({onSaved}: Props) {
   const handleCapture = async () => {
     if (!cameraRef.current || saving) return;
     setSaving(true);
+    if (statusTimer.current) clearTimeout(statusTimer.current);
+    let failed = false;
     setStatusKind('info');
     setStatusMessage('Capturing...');
 
@@ -211,6 +225,8 @@ export function CameraCapture({onSaved}: Props) {
       await localDb.addFind(record);
       logger.add('capture', 'Saving find: addFind completed');
 
+      storageService.copyToGallery(downloadURL);
+
       logger.add('capture', 'Saving find: calling addFindToActiveSession...');
       await addFindToActiveSession(record.id, session.id);
       logger.add('capture', 'Saving find: addFindToActiveSession completed');
@@ -226,15 +242,16 @@ export function CameraCapture({onSaved}: Props) {
       }, 500);
     } catch (error) {
       logger.error('Capture process failed', error);
+      failed = true;
       setStatusKind('error');
       setStatusMessage((error as Error).message || 'Error saving.');
       Vibration.vibrate([0, 200, 100, 200]); // Long error buzz
     } finally {
       setSaving(false);
       // Keep error messages visible longer
-      setTimeout(
+      statusTimer.current = setTimeout(
         () => setStatusMessage(null),
-        statusKind === 'error' ? 5000 : 2000,
+        failed ? 5000 : 2000,
       );
     }
   };
@@ -243,16 +260,25 @@ export function CameraCapture({onSaved}: Props) {
   // Info box removed
 
   if (!permission?.granted) {
+    // Android stops showing the prompt after repeated denials.
+    const blocked = permission?.canAskAgain === false;
     return (
       <View style={classes.permissionContainer}>
         <Text style={[classes.title, {color: colors.text}]}>
           Ocal needs your camera to photograph rocks
         </Text>
+        {blocked && (
+          <Text style={[classes.permissionHelp, {color: colors.text}]}>
+            In settings, tap Permissions, then Camera, then Allow.
+          </Text>
+        )}
         <TouchableOpacity
           style={[classes.primaryButton, {backgroundColor: colors.accent}]}
-          onPress={requestPermission}
+          onPress={blocked ? () => Linking.openSettings() : requestPermission}
           accessibilityRole="button">
-          <Text style={classes.primaryButtonText}>Turn on camera</Text>
+          <Text style={classes.primaryButtonText}>
+            {blocked ? 'Open phone settings' : 'Turn on camera'}
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -320,7 +346,9 @@ export function CameraCapture({onSaved}: Props) {
         <View
           style={[
             classes.statusBanner,
-            statusKind === 'success' ? classes.statusSuccess : classes.statusError,
+            statusKind === 'info' && classes.statusInfo,
+            statusKind === 'success' && classes.statusSuccess,
+            statusKind === 'error' && classes.statusError,
           ]}>
           <Text style={classes.statusText}>{statusMessage}</Text>
         </View>

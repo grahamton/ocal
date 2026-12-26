@@ -2,6 +2,7 @@ import {Platform} from 'react-native';
 import Constants from 'expo-constants';
 import * as ImageManipulator from 'expo-image-manipulator';
 import {FindRecord} from '@/shared/types';
+import {PHOTO_MISSING, photoExists} from '@/shared/storageService';
 import {ChatTurn, RockCard} from '@/ai/rockCard';
 import {getAlLength, recentCards} from '@/ai/alStyle';
 
@@ -10,6 +11,7 @@ import {getAlLength, recentCards} from '@/ai/alStyle';
 
 const KEY = process.env.EXPO_PUBLIC_OCAL_KEY ?? '';
 const TIMEOUT_MS = 90_000;
+const MAX_CHAT_TURNS = 40; // Worker limit (worker/src/schemas.ts)
 const MAX_EDGE = 1280; // Claude downsizes past ~1568px anyway; this keeps uploads ~200 KB
 
 // On a phone in dev, "localhost" is the phone itself: swap in the dev
@@ -40,6 +42,7 @@ const imageCache = new Map<string, string>();
 async function prepareImage(uri: string): Promise<{media_type: 'image/jpeg'; data: string}> {
   let data = imageCache.get(uri);
   if (!data) {
+    if (!(await photoExists(uri))) throw new RangerError(PHOTO_MISSING, 404);
     const {width, height} = await ImageManipulator.manipulateAsync(uri, []);
     const resize = width >= height ? {width: MAX_EDGE} : {height: MAX_EDGE};
     const out = await ImageManipulator.manipulateAsync(
@@ -100,12 +103,15 @@ export async function identifyFind(find: FindRecord): Promise<{card: RockCard; m
 export async function askAl(find: FindRecord, turns: ChatTurn[]): Promise<string> {
   if (!find.card) throw new RangerError('Ranger Al has not looked at this one yet.', 400);
   const image = await prepareImage(find.photoUri);
+  // Long chats: send only the latest turns, starting on one of the user's.
+  const latest = turns.slice(-MAX_CHAT_TURNS);
+  const recent = latest.slice(latest.findIndex(t => t.role === 'user'));
   const {reply} = await post<{reply: string}>('/chat', {
     image,
     card: find.card,
     ...findContext(find),
     length: await getAlLength(),
-    messages: turns.map(({role, content}) => ({role, content})),
+    messages: recent.map(({role, content}) => ({role, content})),
   });
   return reply;
 }

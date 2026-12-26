@@ -56,7 +56,7 @@ export function FindDetailModal({item, onClose}: Props) {
   };
 
   const handleDelete = () => {
-    Alert.alert('Delete this rock?', 'The photo and what Ranger Al said will be gone for good.', [
+    Alert.alert('Delete this rock?', 'It will be gone from Ocal for good. A copy of the photo may still be in your phone gallery.', [
       {text: 'Keep it', style: 'cancel'},
       {
         text: 'Delete',

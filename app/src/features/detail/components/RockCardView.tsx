@@ -3,6 +3,7 @@ import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react
 import {Ionicons} from '@expo/vector-icons';
 import {FindRecord} from '@/shared/types';
 import {ThemeColors} from '@/shared/ThemeContext';
+import {PHOTO_MISSING} from '@/shared/storageService';
 import {CONFIDENCE_WORDS, KEEPER_WORDS} from '@/ai/rockCard';
 
 type Props = {
@@ -44,26 +45,40 @@ export function RockCardView({find, onRetry, colors}: Props) {
   if (!card) {
     const failed = find.status === 'ai_analysis_failed';
     const waiting = find.status === 'draft' && !!find.aiError;
+    const looking = !waiting && (find.status === 'draft' || find.status === 'pending_ai_analysis');
+    const missing = find.aiError === PHOTO_MISSING;
     return (
       <View style={box}>
-        {failed || waiting ? (
+        {!looking ? (
           <>
             <Ionicons
-              name={waiting ? 'cloud-offline-outline' : 'alert-circle-outline'}
+              name={
+                waiting
+                  ? 'cloud-offline-outline'
+                  : failed
+                    ? 'alert-circle-outline'
+                    : 'chatbubble-ellipses-outline'
+              }
               size={32}
               color={colors.textSecondary}
             />
             <Text style={[s.body, {color: colors.text, textAlign: 'center'}]}>
               {waiting
-                ? 'No signal yet. Ranger Al will take a look as soon as you are back online.'
-                : find.aiError || 'Ranger Al could not look at this one.'}
+                ? 'Ranger Al could not be reached yet. He will keep trying while the app is open.'
+                : failed
+                  ? find.aiError || 'Ranger Al could not look at this one.'
+                  : 'Ranger Al has not looked at this one yet.'}
             </Text>
-            <TouchableOpacity
-              style={[s.button, {backgroundColor: colors.accent}]}
-              onPress={onRetry}
-              accessibilityRole="button">
-              <Text style={[s.buttonText, {color: colors.onAccent}]}>Try again now</Text>
-            </TouchableOpacity>
+            {!missing && (
+              <TouchableOpacity
+                style={[s.button, {backgroundColor: colors.accent}]}
+                onPress={onRetry}
+                accessibilityRole="button">
+                <Text style={[s.buttonText, {color: colors.onAccent}]}>
+                  {failed || waiting ? 'Try again now' : 'Ask Ranger Al'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </>
         ) : (
           <>

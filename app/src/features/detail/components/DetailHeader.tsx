@@ -23,11 +23,12 @@ const formatDate = (timestamp: string) =>
   });
 
 export function DetailHeader({localItem, label, favorite, onToggleFavorite, colors}: Props) {
+  const looking = localItem.status === 'draft' || localItem.status === 'pending_ai_analysis';
   const place = localItem.location_text || formatLocationSync(localItem.lat, localItem.long);
   return (
     <View style={[s.card, {backgroundColor: colors.card}]}>
       <Text style={[s.title, {color: colors.text}]} accessibilityRole="header">
-        {label || localItem.card?.name || 'Ranger Al is looking...'}
+        {label || localItem.card?.name || (looking ? 'Ranger Al is looking...' : 'Unnamed rock')}
       </Text>
 
       <View style={s.metaRow}>
