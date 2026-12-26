@@ -15,11 +15,6 @@ type SessionContextValue = {
   sessions: Session[];
   activeSession: Session | null;
   startSession: (name?: string, locationName?: string) => Promise<Session>;
-  endSession: (name?: string) => Promise<void>;
-  renameSession: (sessionId: string, newName: string) => Promise<void>;
-  endSessionById: (sessionId: string, name?: string) => Promise<void>;
-  deleteSession: (sessionId: string) => Promise<void>;
-  cancelActiveSession: () => Promise<void>;
   addFindToActiveSession: (
     findId: string,
     sessionIdOverride?: string,
@@ -84,56 +79,6 @@ export function SessionProvider({children}: {children: ReactNode}) {
     [],
   );
 
-  const endSession = useCallback(
-    async (name?: string) => {
-      if (!activeSession) return;
-      const updates: Partial<Session> = {
-        status: 'complete',
-        endTime: Date.now(),
-      };
-      if (name) {
-        updates.name = name;
-      }
-      await localDb.updateSession(activeSession.id, updates);
-      // No need to manually set state, the listener will do it.
-    },
-    [activeSession],
-  );
-
-  const renameSession = useCallback(
-    async (sessionId: string, newName: string) => {
-      await localDb.updateSession(sessionId, {name: newName});
-      // No need to manually set state, the listener will do it.
-    },
-    [],
-  );
-
-  const endSessionById = useCallback(
-    async (sessionId: string, name?: string) => {
-      const updates: Partial<Session> = {
-        status: 'complete',
-        endTime: Date.now(),
-      };
-      if (name) {
-        updates.name = name;
-      }
-      await localDb.updateSession(sessionId, updates);
-      // No need to manually set state, the listener will do it.
-    },
-    [],
-  );
-
-  const deleteSession = useCallback(async (sessionId: string) => {
-    // Note: This only deletes the session record, finds remain but become orphaned from this session.
-    // In a full cleanup, we might want to delete finds too or null their sessionId.
-    await localDb.deleteSession(sessionId);
-  }, []);
-
-  const cancelActiveSession = useCallback(async () => {
-    if (!activeSession) return;
-    await localDb.deleteSession(activeSession.id);
-  }, [activeSession]);
-
   const addFindToActiveSession = useCallback(
     async (findId: string, sessionIdOverride?: string) => {
       const sessionId = sessionIdOverride ?? activeSession?.id;
@@ -149,24 +94,13 @@ export function SessionProvider({children}: {children: ReactNode}) {
       sessions,
       activeSession,
       startSession,
-      endSession,
-      endSessionById,
-      deleteSession,
-      cancelActiveSession,
       addFindToActiveSession,
-      renameSession,
-      // refreshSessions is removed as data is now real-time
     }),
     [
       sessions,
       activeSession,
       startSession,
-      endSession,
-      endSessionById,
-      deleteSession,
-      cancelActiveSession,
       addFindToActiveSession,
-      renameSession,
     ],
   );
 

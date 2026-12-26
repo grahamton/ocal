@@ -156,6 +156,9 @@ const s = StyleSheet.create({
   doneText: {color: '#fff', fontSize: 20, fontWeight: '700'},
   controls: {
     position: 'absolute',
+    left: 16,
+    right: 16,
+    justifyContent: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
@@ -172,12 +175,13 @@ const s = StyleSheet.create({
   },
   pill: {
     minHeight: 72,
-    paddingHorizontal: 22,
+    flexShrink: 1,
+    paddingHorizontal: 18,
     borderRadius: 36,
     backgroundColor: 'rgba(0,0,0,0.65)',
     borderWidth: 2,
     borderColor: '#fff',
     justifyContent: 'center',
   },
-  pillText: {color: '#fff', fontSize: 18, fontWeight: '700'},
+  pillText: {textAlign: 'center', color: '#fff', fontSize: 18, fontWeight: '700'},
 });

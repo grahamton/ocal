@@ -11,6 +11,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: {backgroundColor: colors.background},
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textSecondary,
         // Tall enough for large system font sizes, and clear of the
@@ -23,7 +24,7 @@ export default function TabLayout() {
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
         },
-        tabBarLabelStyle: {fontSize: 16, fontWeight: '700'},
+        tabBarLabelStyle: {fontSize: 18, fontWeight: '700'},
         tabBarAllowFontScaling: false,
       }}>
       <Tabs.Screen

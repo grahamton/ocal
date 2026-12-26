@@ -9,7 +9,7 @@ type Props = {
   colors: ThemeColors;
 };
 
-/** Free-form notes. Saved automatically when you tap away. */
+/** Free-form notes. Saved automatically as you type. */
 export function FieldNotesSection({note, setNote, onBlur, colors}: Props) {
   return (
     <View style={s.wrap}>
@@ -18,7 +18,7 @@ export function FieldNotesSection({note, setNote, onBlur, colors}: Props) {
         value={note}
         onChangeText={setNote}
         onBlur={onBlur}
-        style={[s.input, {backgroundColor: colors.card, borderColor: colors.border, color: colors.text}]}
+        style={[s.input, {backgroundColor: colors.card, borderColor: colors.textSecondary, color: colors.text}]}
         placeholder="Where you found it, who was with you..."
         placeholderTextColor={colors.textSecondary}
         multiline

@@ -1,6 +1,6 @@
 # Privacy Policy for Ocal
 
-Effective Date: November 23, 2026
+Effective Date: December 26, 2026
 
 Ocal ("we", "us", or "our") operates the Ocal mobile application. This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data.
 
@@ -16,7 +16,7 @@ While using our Service, we may ask you to provide us with certain personally id
 - Location data (GPS coordinates) if permitted
 - Notes and questions you write about a find
 
-Your photos, notes and collection are stored **on your phone**. A resized copy of a photo, its approximate location, your note and any chat messages are sent over the internet only to identify the rock and answer your questions. Ocal does not keep them on a server and has no accounts or analytics.
+Your photos, notes and collection are stored **on your phone**. New photos are also copied to an "Ocal" folder in your phone's gallery. If you use a photo backup service such as Google Photos, it may back up that folder under its own terms. A resized copy of a photo, its approximate location, your note and any chat messages are sent over the internet only to identify the rock and answer your questions. Ocal does not keep them on a server and has no accounts or analytics.
 
 #### Usage Data
 We may also collect information on how the Service is accessed and used ("Usage Data"). This Usage Data may include information such as your device's Internet Protocol address (e.g. IP address), device type, and other diagnostic data.
