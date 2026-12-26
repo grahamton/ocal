@@ -20,4 +20,4 @@ How OCaL reaches testers (dad) through Google Play instead of a sideloaded APK.
 ## Testers moving from the sideloaded APK
 - The Play build is signed with a different key, so the old APK can't be updated in place. Uninstall it first.
 - Finds live only on the phone, and uninstalling deletes them.
-- The JSON backup in Settings saves the find records but not the photos: it stores each photo's local path, and those files are gone after uninstall. Until the backup carries the images, moving off the sideloaded APK loses the photos.
+- Before uninstalling, update the sideloaded APK in place (`adb install -r`) to a build that includes the photo backup, then tap Settings > Save a backup and keep the file off the phone. After installing from Play, tap Get a backup back. The backup carries the photos.

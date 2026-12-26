@@ -2,6 +2,35 @@
 
 All notable changes to the **Ocal** project will be documented in this file.
 
+## [3.0.0-dev] - 2026-12-26 (Samsung S24 and smoother days)
+
+### Added
+- **Ocal photo folder:** new photos are also copied to `Pictures/Ocal`, so Google Photos lists and backs them up separately.
+- **Tappable questions** to ask Ranger Al on new rocks (`ask_al`).
+- **Backups include photos**, so a collection can be restored on a new phone or after a reinstall.
+- **"See what Al says"** button right after taking a photo.
+- **"Remove rocks with no photo"** in Settings.
+- Settings for the look (Soft / Bright sun) and how much Al says (Short / Full story).
+- Light button, Normal / Closer zoom, and screen reader labels.
+
+### Changed
+- My Rocks is grouped by day. The walk pill and list view are gone.
+- Al's own questions now show as his, not as something the user said.
+- Al varies his answers and remembers recent finds.
+- Notes save while typing. Rocks show a place name instead of coordinates.
+
+### Fixed
+- Camera could come back black after the phone was locked.
+- "Closer" is a true 2x on every phone.
+- Identification no longer gets stuck. It runs one rock at a time with a time limit.
+- Rocks imported from the old app keep their names, and missing photos are reported.
+- Old locations are no longer attached to new photos.
+- `npm test` runs again, on Node's built-in test runner.
+
+### Removed
+- Unused code (walk controls, status icons, old theme pieces) and six unused packages.
+- Firebase-era docs, plans and research. Unbuilt ideas moved to `ROADMAP.md`.
+
 ## [3.0.0-dev] - 2026-11-23 ("The Reboot")
 
 ### Added

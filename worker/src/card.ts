@@ -33,7 +33,12 @@ export const RockCardSchema = z.object({
   fun_fact: z.string().nullable(),
   al_wonders: z
     .array(z.string())
-    .describe('1-2 questions Al is curious about, to invite a conversation.'),
+    .describe('1-2 questions Al asks the beachcomber, to invite a conversation.'),
+  ask_al: z
+    .array(z.string())
+    .describe(
+      '2-3 short questions the beachcomber might ask Al, in their words, e.g. "How did it get those holes?"',
+    ),
 });
 
 export type RockCard = z.infer<typeof RockCardSchema>;

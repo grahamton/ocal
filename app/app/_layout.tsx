@@ -21,23 +21,23 @@ function ThemedStatusBar() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Outfit_400Regular,
     Outfit_700Bold,
     Outfit_800ExtraBold,
   });
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && !fontError) {
     return (
       <View
         style={{
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0f172a',
+          backgroundColor: '#FDFBF7',
         }}>
-        <StatusBar barStyle="light-content" />
-        <Text style={{color: '#fff', fontSize: 24, fontWeight: 'bold'}}>
+        <StatusBar barStyle="dark-content" />
+        <Text style={{color: '#1e293b', fontSize: 24, fontWeight: 'bold'}}>
           Ocal...
         </Text>
       </View>

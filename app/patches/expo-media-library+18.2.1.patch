@@ -1,0 +1,32 @@
+diff --git a/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt b/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
+index 8147ec9..5a95201 100644
+--- a/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
++++ b/node_modules/expo-media-library/android/src/main/java/expo/modules/medialibrary/assets/CreateAsset.kt
+@@ -59,8 +59,13 @@ class CreateAssetWithAlbumFile(
+     val contentResolver = context.contentResolver
+     val mimeType = MediaLibraryUtils.getMimeType(contentResolver, mUri)
+     val filename = mUri.lastPathSegment
++    // Ocal: saveToLibraryAsync writes to Pictures/Ocal, so Google Photos shows its own folder.
+     var path = albumFile?.relativeTo(Environment.getExternalStorageDirectory())?.path
+-      ?: MediaLibraryUtils.getRelativePathForAssetType(mimeType, true)
++      ?: if (resolveWithAdditionalData) {
++        MediaLibraryUtils.getRelativePathForAssetType(mimeType, true)
++      } else {
++        "${MediaLibraryUtils.getRelativePathForAssetType(mimeType, false)}/Ocal"
++      }
+ 
+     val contentUri = MediaLibraryUtils.mimeTypeToExternalUri(mimeType)
+     val contentValues = ContentValues().apply {
+@@ -128,7 +133,11 @@ class CreateAssetWithAlbumFile(
+     val mimeType = MediaLibraryUtils.getMimeType(context.contentResolver, mUri).ifNull {
+       throw AssetFileException("Could not guess file type.")
+     }
+-    var destDir = albumFile ?: MediaLibraryUtils.getEnvDirectoryForAssetType(mimeType, true)
++    var destDir = albumFile ?: if (resolveWithAdditionalData) {
++      MediaLibraryUtils.getEnvDirectoryForAssetType(mimeType, true)
++    } else {
++      File(MediaLibraryUtils.getEnvDirectoryForAssetType(mimeType, false), "Ocal").apply { mkdirs() }
++    }
+     val destFile = MediaLibraryUtils.safeCopyFile(localFile, destDir)
+ 
+     if (!destDir.exists() || !destFile.isFile) {

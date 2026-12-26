@@ -3,6 +3,7 @@ import {ActivityIndicator, StyleSheet, Text, TouchableOpacity, View} from 'react
 import {Ionicons} from '@expo/vector-icons';
 import {FindRecord} from '@/shared/types';
 import {ThemeColors} from '@/shared/ThemeContext';
+import {PHOTO_MISSING} from '@/shared/storageService';
 import {CONFIDENCE_WORDS, KEEPER_WORDS} from '@/ai/rockCard';
 
 type Props = {
@@ -11,11 +12,22 @@ type Props = {
   colors: ThemeColors;
 };
 
-function Section({title, items, colors}: {title: string; items: string[]; colors: ThemeColors}) {
+type SectionProps = {
+  title: string;
+  items: string[];
+  colors: ThemeColors;
+  boxed?: boolean;
+};
+
+function Section({title, items, colors, boxed}: SectionProps) {
   if (!items.length) return null;
   return (
-    <View style={s.section}>
-      <Text style={[s.sectionTitle, {color: colors.textSecondary}]}>{title}</Text>
+    <View
+      style={[
+        s.section,
+        boxed && [s.boxed, {borderColor: colors.accent, backgroundColor: colors.background}],
+      ]}>
+      <Text style={[s.sectionTitle, {color: colors.accent}]}>{title}</Text>
       {items.map(item => (
         <Text key={item} style={[s.bullet, {color: colors.text}]}>
           {'•  '}
@@ -33,26 +45,40 @@ export function RockCardView({find, onRetry, colors}: Props) {
   if (!card) {
     const failed = find.status === 'ai_analysis_failed';
     const waiting = find.status === 'draft' && !!find.aiError;
+    const looking = !waiting && (find.status === 'draft' || find.status === 'pending_ai_analysis');
+    const missing = find.aiError === PHOTO_MISSING;
     return (
       <View style={box}>
-        {failed || waiting ? (
+        {!looking ? (
           <>
             <Ionicons
-              name={waiting ? 'cloud-offline-outline' : 'alert-circle-outline'}
+              name={
+                waiting
+                  ? 'cloud-offline-outline'
+                  : failed
+                    ? 'alert-circle-outline'
+                    : 'chatbubble-ellipses-outline'
+              }
               size={32}
               color={colors.textSecondary}
             />
             <Text style={[s.body, {color: colors.text, textAlign: 'center'}]}>
               {waiting
-                ? 'No signal yet. Ranger Al will take a look as soon as you are back online.'
-                : find.aiError || 'Ranger Al could not look at this one.'}
+                ? 'Ranger Al could not be reached yet. He will keep trying while the app is open.'
+                : failed
+                  ? find.aiError || 'Ranger Al could not look at this one.'
+                  : 'Ranger Al has not looked at this one yet.'}
             </Text>
-            <TouchableOpacity
-              style={[s.button, {backgroundColor: colors.accent}]}
-              onPress={onRetry}
-              accessibilityRole="button">
-              <Text style={s.buttonText}>Try again now</Text>
-            </TouchableOpacity>
+            {!missing && (
+              <TouchableOpacity
+                style={[s.button, {backgroundColor: colors.accent}]}
+                onPress={onRetry}
+                accessibilityRole="button">
+                <Text style={[s.buttonText, {color: colors.onAccent}]}>
+                  {failed || waiting ? 'Try again now' : 'Ask Ranger Al'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </>
         ) : (
           <>
@@ -73,17 +99,17 @@ export function RockCardView({find, onRetry, colors}: Props) {
         </View>
       )}
       <View style={s.badges}>
-        <Text style={[s.badge, {backgroundColor: colors.accent}]}>
+        <Text style={[s.badge, {backgroundColor: colors.accent, color: colors.onAccent}]}>
           {CONFIDENCE_WORDS[card.confidence]}
         </Text>
-        <Text style={[s.badge, {backgroundColor: colors.accentSecondary}]}>
+        <Text style={[s.badge, s.badgeAmber]}>
           {KEEPER_WORDS[card.keeper]}
         </Text>
       </View>
       <Text style={[s.story, {color: colors.text}]}>{card.story}</Text>
-      <Section title="TRY THIS" items={card.try_this} colors={colors} />
-      <Section title="WHAT AL NOTICED" items={card.clues} colors={colors} />
-      <Section title="COULD ALSO BE" items={card.also_could_be} colors={colors} />
+      <Section boxed title="Try this" items={card.try_this} colors={colors} />
+      <Section title="What Al noticed" items={card.clues} colors={colors} />
+      <Section title="It could also be" items={card.also_could_be} colors={colors} />
       {card.tumbles_well != null && (
         <Text style={[s.body, {color: colors.textSecondary}]}>
           {card.tumbles_well ? 'Good for a rock tumbler.' : 'Not a great tumbler rock.'}
@@ -111,7 +137,7 @@ const s = StyleSheet.create({
   badges: {flexDirection: 'row', flexWrap: 'wrap', gap: 8},
   badge: {
     color: '#fff',
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
     paddingHorizontal: 14,
     paddingVertical: 6,
@@ -120,7 +146,14 @@ const s = StyleSheet.create({
   },
   story: {fontSize: 20, lineHeight: 30},
   section: {gap: 6},
-  sectionTitle: {fontSize: 16, fontWeight: '800', letterSpacing: 1},
+  boxed: {borderWidth: 2, borderRadius: 16, padding: 16},
+  badgeAmber: {
+    backgroundColor: '#fef3c7',
+    color: '#78350f',
+    borderWidth: 2,
+    borderColor: '#78350f',
+  },
+  sectionTitle: {fontSize: 22, fontWeight: '800'},
   bullet: {fontSize: 18, lineHeight: 26},
   body: {fontSize: 18, lineHeight: 26},
   tip: {flexDirection: 'row', gap: 10, borderWidth: 2, borderRadius: 12, padding: 12},
