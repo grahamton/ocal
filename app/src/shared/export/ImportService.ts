@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import {addFind, addSession, getFind, updateFind} from '@/shared/localDb';
 import {BackupFind, restorePhoto} from '@/shared/export/backupPhotos';
 import {PHOTO_MISSING, photoExists} from '@/shared/storageService';

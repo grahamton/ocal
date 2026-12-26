@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import {FindRecord} from '@/shared/types';
 import {IMAGES_DIR, ensureImagesDir} from '@/shared/storageService';
 import {logger} from '@/shared/LogService';

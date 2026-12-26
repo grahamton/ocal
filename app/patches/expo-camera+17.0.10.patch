@@ -1,8 +1,8 @@
 diff --git a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
-index 91d396e..6a9be72 100644
+index fc56526..3ef352a 100644
 --- a/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
 +++ b/node_modules/expo-camera/android/src/main/java/expo/modules/camera/ExpoCameraView.kt
-@@ -553,7 +553,9 @@ class ExpoCameraView(
+@@ -589,7 +589,9 @@ class ExpoCameraView(
  
    private fun setCameraZoom(value: Float) {
      val maxZoomRatio = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f

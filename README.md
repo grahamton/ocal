@@ -51,7 +51,7 @@ The collection lives on the phone. There are no accounts and no analytics. A sma
 
 | Folder | What's in it |
 |---|---|
-| [`app/`](./app) | The Android app: React Native, Expo SDK 52, on-device SQLite |
+| [`app/`](./app) | The Android app: React Native, Expo SDK 54, on-device SQLite |
 | [`worker/`](./worker) | Ranger Al: his prompt, his geology notes, and the calls to Claude |
 | [`docs/`](./docs) | Design rules, Al's voice, tech stack |
 

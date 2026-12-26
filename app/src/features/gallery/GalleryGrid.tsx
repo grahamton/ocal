@@ -1,5 +1,11 @@
 import React from 'react';
-import {FlatList, Text, useWindowDimensions, View} from 'react-native';
+import {
+  FlatList,
+  RefreshControlProps,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {FindRecord} from '@/shared/types';
 import {useTheme} from '@/shared/ThemeContext';
@@ -15,7 +21,7 @@ type Props = {
   refreshKey: number;
   onSelect?: (item: FindRecord) => void;
   ListHeaderComponent?: React.ReactNode;
-  refreshControl?: React.ReactElement;
+  refreshControl?: React.ReactElement<RefreshControlProps>;
 };
 
 export function GalleryGrid({

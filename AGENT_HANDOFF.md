@@ -40,7 +40,7 @@
 - **Two adb connections to one phone** cause "more than one device". Set `ANDROID_SERIAL=<ip:port>`.
 - **The camera is taken down and restarted** whenever its screen is left. One kept alive through a phone lock came back black on the S24.
 - **New native modules or patches** need a new build, not just a reload.
-- **Android 16 KB page-size warning** comes from Expo SDK 52. Upgrading Expo fixes it.
+- **Reanimated stays on 3.x** because `newArchEnabled` is false; Reanimated 4 needs the New Architecture. It is excluded from `expo install --check` in `app/package.json`.
 - **Worker logs:** each Claude call logs a token line (`[identify] in=... cache_read=...`). The prompt and KB should show up under `cache_read`.
 
 ## Next up
