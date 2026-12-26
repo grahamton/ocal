@@ -1,8 +1,8 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {FindRecord} from '@/shared/types';
-import {formatLocationSync} from '@/shared/format';
+import {placeName} from '@/shared/format';
 import {ThemeColors} from '@/shared/ThemeContext';
 
 type Props = {
@@ -24,7 +24,20 @@ const formatDate = (timestamp: string) =>
 
 export function DetailHeader({localItem, label, favorite, onToggleFavorite, colors}: Props) {
   const looking = localItem.status === 'draft' || localItem.status === 'pending_ai_analysis';
-  const place = localItem.location_text || formatLocationSync(localItem.lat, localItem.long);
+  const {lat, long} = localItem;
+  const [found, setFound] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    placeName(lat, long).then(name => live && setFound(name));
+    return () => {
+      live = false;
+    };
+  }, [lat, long]);
+  // Never show raw coordinates: they mean nothing on a beach walk.
+  const place =
+    localItem.location_text ||
+    found ||
+    (lat == null || long == null ? 'No place saved' : 'Place saved');
   return (
     <View style={[s.card, {backgroundColor: colors.card}]}>
       <Text style={[s.title, {color: colors.text}]} accessibilityRole="header">
@@ -47,7 +60,7 @@ export function DetailHeader({localItem, label, favorite, onToggleFavorite, colo
           s.fav,
           favorite
             ? {backgroundColor: '#fef3c7', borderColor: '#d97706'}
-            : {borderColor: colors.border},
+            : {borderColor: colors.textSecondary},
         ]}
         onPress={onToggleFavorite}
         accessibilityRole="button"

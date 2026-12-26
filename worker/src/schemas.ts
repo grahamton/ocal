@@ -44,7 +44,8 @@ export const IdentifyBodySchema = z.object({
 
 export const ChatBodySchema = z.object({
   image: ImageSchema,
-  card: RockCardSchema,
+  // Cards saved before ask_al existed don't have it.
+  card: RockCardSchema.extend({ask_al: z.array(z.string()).nullish()}),
   ...ContextFields,
   length: LengthField,
   messages: z

@@ -21,7 +21,7 @@ export const classes = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(0,0,0,0.6)',
   },
-  hintText: {color: '#fff', fontSize: 17, fontWeight: '700'},
+  hintText: {color: '#fff', fontSize: 18, fontWeight: '700'},
   flashOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#fff',
@@ -53,7 +53,7 @@ export const classes = StyleSheet.create({
   captureLabel: {fontSize: 18, fontWeight: '800', fontFamily: 'Outfit_700Bold'},
   statusBanner: {
     position: 'absolute',
-    top: 60,
+    top: 110, // clear of the "See what Al says" button
     left: 20,
     right: 20,
     padding: 20,

@@ -24,7 +24,7 @@ export function GalleryGrid({
   ListHeaderComponent,
   refreshControl,
 }: Props) {
-  const {colors, mode} = useTheme();
+  const {colors} = useTheme();
   const {width} = useWindowDimensions();
   const {items, error, filter, setFilter, filteredItems, handleItemPress} =
     useGalleryGrid({refreshKey, onSelect});
@@ -50,7 +50,6 @@ export function GalleryGrid({
             item={find}
             cardWidth={cardWidth}
             colors={colors}
-            mode={mode}
             onPress={() => handleItemPress(find)}
           />
         ))}

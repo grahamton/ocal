@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {
   AppState,
   LayoutChangeEvent,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import {CameraView, useCameraPermissions} from 'expo-camera';
 import * as Location from 'expo-location';
+import {useFocusEffect, useRouter} from 'expo-router';
 import * as localDb from '@/shared/localDb';
 import * as storageService from '@/shared/storageService';
 import {createId} from '@/shared/id';
@@ -21,6 +22,9 @@ import {logger} from '@/shared/LogService';
 import {useTheme} from '@/shared/ThemeContext';
 import {classes} from './CameraCapture.styles';
 import {LightButton, ZoomBar} from './CameraControls';
+import {getCaptureLocation} from './captureLocation';
+import {SeeRockButton} from './SeeRockButton';
+import {useCameraOnScreen} from './useCameraOnScreen';
 
 type Props = {
   onSaved: () => void;
@@ -32,6 +36,20 @@ export function CameraCapture({onSaved}: Props) {
   const [saving, setSaving] = useState(false);
   const [zoom, setZoom] = useState(0);
   const [lightOn, setLightOn] = useState(false);
+  const [lastRockId, setLastRockId] = useState<string | null>(null);
+  const router = useRouter();
+  const cameraOnScreen = useCameraOnScreen();
+
+  // Leaving this screen: light off, and start fresh next time.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setLightOn(false);
+        setLastRockId(null);
+      },
+      [],
+    ),
+  );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [statusKind, setStatusKind] = useState<'info' | 'success' | 'error'>(
     'info',
@@ -85,43 +103,6 @@ export function CameraCapture({onSaved}: Props) {
     setBox({width: w, height: (w * 4) / 3});
   };
 
-  const getLocation = async () => {
-    logger.add('capture', 'getLocation: checking permissions...');
-    try {
-      const {status} = await Location.getForegroundPermissionsAsync();
-      logger.add('capture', `getLocation: permissions status = ${status}`);
-      if (status !== 'granted') {
-        logger.add('capture', 'getLocation: permission not granted, skipping location');
-        return null;
-      }
-    } catch (err) {
-      logger.error('getLocation: permissions check failed', err);
-      return null;
-    }
-    logger.add('capture', 'getLocation: getting last known position...');
-    try {
-      const last = await Location.getLastKnownPositionAsync();
-      logger.add('capture', `getLocation: last known position = ${last ? 'found' : 'not found'}`);
-      if (last) return last;
-    } catch (err) {
-      logger.error('getLocation: last known position check failed', err);
-    }
-    logger.add('capture', 'getLocation: getting current position with timeout 3s...');
-    try {
-      // expo-location has no timeout option; race it so a slow GPS fix
-      // can't hold up saving the photo.
-      const current = await Promise.race([
-        Location.getCurrentPositionAsync({accuracy: Location.Accuracy.Balanced}),
-        new Promise<null>(resolve => setTimeout(() => resolve(null), 3000)),
-      ]);
-      logger.add('capture', 'getLocation: current position retrieved');
-      return current;
-    } catch (err) {
-      logger.error('getLocation: getCurrentPositionAsync failed or timed out', err);
-      return null;
-    }
-  };
-
   const triggerFlash = () => {
     flashOpacity.setValue(1);
     Animated.timing(flashOpacity, {
@@ -165,7 +146,8 @@ export function CameraCapture({onSaved}: Props) {
     if (statusTimer.current) clearTimeout(statusTimer.current);
     let failed = false;
     setStatusKind('info');
-    setStatusMessage('Capturing...');
+    setLastRockId(null);
+    setStatusMessage('Hold still...');
 
     // Tactile Feedback 1: Flash & Vibration
     triggerFlash();
@@ -186,25 +168,19 @@ export function CameraCapture({onSaved}: Props) {
       setCapturedUri(photo.uri);
       animateFlyAway();
 
-      setStatusMessage('Uploading...');
+      setStatusMessage('Saving...');
       logger.add('capture', 'Saving photo...');
       const downloadURL = await storageService.uploadImage(photo.uri);
 
-      setStatusMessage('Saving Find...');
-      logger.add('capture', 'Saving find: starting session check...');
+      // A walk that won't start must never cost him the photo.
+      const session =
+        activeSession ??
+        (await startSession().catch(error => {
+          logger.error('Failed to start session', {error});
+          return null;
+        }));
 
-      let session;
-      try {
-        session = activeSession ?? (await startSession());
-        logger.add('capture', `Saving find: session ID = ${session.id}`);
-      } catch (sessErr) {
-        logger.error('Failed to get/start session', sessErr);
-        throw new Error('Session error. Please try starting a walk manually.');
-      }
-
-      logger.add('capture', 'Saving find: requesting location...');
-      const location = await getLocation();
-      logger.add('capture', `Saving find: location retrieved = ${location ? 'yes' : 'no'}`);
+      const location = await getCaptureLocation();
 
       const id = createId();
       const record: FindRecord = {
@@ -217,7 +193,7 @@ export function CameraCapture({onSaved}: Props) {
         category: null,
         label: null,
         status: 'draft',
-        sessionId: session.id,
+        sessionId: session?.id ?? null,
         favorite: false,
       };
 
@@ -227,12 +203,15 @@ export function CameraCapture({onSaved}: Props) {
 
       storageService.copyToGallery(downloadURL);
 
-      logger.add('capture', 'Saving find: calling addFindToActiveSession...');
-      await addFindToActiveSession(record.id, session.id);
-      logger.add('capture', 'Saving find: addFindToActiveSession completed');
+      if (session) {
+        await addFindToActiveSession(record.id, session.id).catch(error =>
+          logger.error('Failed to add find to session', {error}),
+        );
+      }
 
       setStatusKind('success');
       setStatusMessage('Saved!');
+      setLastRockId(id);
       // Second confirmation vibration
       Vibration.vibrate(50);
 
@@ -244,7 +223,7 @@ export function CameraCapture({onSaved}: Props) {
       logger.error('Capture process failed', error);
       failed = true;
       setStatusKind('error');
-      setStatusMessage((error as Error).message || 'Error saving.');
+      setStatusMessage('That photo did not save. Please try again.');
       Vibration.vibrate([0, 200, 100, 200]); // Long error buzz
     } finally {
       setSaving(false);
@@ -255,9 +234,6 @@ export function CameraCapture({onSaved}: Props) {
       );
     }
   };
-
-  /* State for info box visibility - simplified for Senior Mode */
-  // Info box removed
 
   if (!permission?.granted) {
     // Android stops showing the prompt after repeated denials.
@@ -276,7 +252,7 @@ export function CameraCapture({onSaved}: Props) {
           style={[classes.primaryButton, {backgroundColor: colors.accent}]}
           onPress={blocked ? () => Linking.openSettings() : requestPermission}
           accessibilityRole="button">
-          <Text style={classes.primaryButtonText}>
+          <Text style={[classes.primaryButtonText, {color: colors.onAccent}]}>
             {blocked ? 'Open phone settings' : 'Turn on camera'}
           </Text>
         </TouchableOpacity>
@@ -289,17 +265,24 @@ export function CameraCapture({onSaved}: Props) {
       <View style={classes.previewArea} onLayout={onPreviewLayout}>
         {box && (
           <View style={[classes.cameraBox, box]}>
-            <CameraView
-              ref={cameraRef}
-              style={classes.camera}
-              facing="back"
-              ratio="4:3"
-              zoom={zoom}
-              enableTorch={lightOn}
-            />
-            <View style={classes.hint} pointerEvents="none">
-              <Text style={classes.hintText}>Fill the frame with your rock</Text>
-            </View>
+            {/* Stays up while saving, so leaving early can't lose the photo. */}
+            {(cameraOnScreen || saving) && (
+              <CameraView
+                ref={cameraRef}
+                style={classes.camera}
+                facing="back"
+                ratio="4:3"
+                zoom={zoom}
+                enableTorch={lightOn}
+              />
+            )}
+            {lastRockId ? (
+              <SeeRockButton onPress={() => router.push(`/detail/${lastRockId}`)} />
+            ) : (
+              <View style={classes.hint} pointerEvents="none">
+                <Text style={classes.hintText}>Fill the frame with your rock</Text>
+              </View>
+            )}
             <ZoomBar zoom={zoom} onChange={setZoom} />
             <Animated.View
               style={[classes.flashOverlay, {opacity: flashOpacity}]}
@@ -346,10 +329,12 @@ export function CameraCapture({onSaved}: Props) {
         <View
           style={[
             classes.statusBanner,
+            {pointerEvents: 'none'},
             statusKind === 'info' && classes.statusInfo,
             statusKind === 'success' && classes.statusSuccess,
             statusKind === 'error' && classes.statusError,
-          ]}>
+          ]}
+          accessibilityLiveRegion="polite">
           <Text style={classes.statusText}>{statusMessage}</Text>
         </View>
       ) : null}

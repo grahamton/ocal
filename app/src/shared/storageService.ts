@@ -47,8 +47,8 @@ export const photoExists = async (uri?: string | null): Promise<boolean> => {
 };
 
 /**
- * Keeps a second copy in the phone's own gallery, so losing the app does not
- * lose the picture. Best effort: never blocks or fails a capture.
+ * Keeps a second copy in the phone's Pictures/Ocal folder (set in patches/), so
+ * losing the app does not lose the picture and Google Photos can back it up. Best effort: never blocks or fails a capture.
  */
 export const copyToGallery = async (uri: string): Promise<void> => {
   try {

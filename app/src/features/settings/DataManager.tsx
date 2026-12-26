@@ -71,7 +71,7 @@ export function DataManager() {
       <Text style={[styles.heading, {color: colors.text}]}>Keep my rocks safe</Text>
       <Text style={[styles.desc, {color: colors.textSecondary}]}>
         A backup saves names, notes and what Al said, but not the photos. New photos are also
-        copied to your phone gallery.
+        copied to the Ocal folder in your phone gallery.
       </Text>
 
       <TouchableOpacity

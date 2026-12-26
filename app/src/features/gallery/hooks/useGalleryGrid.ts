@@ -21,9 +21,7 @@ export function useGalleryGrid({refreshKey, onSelect}: HookOptions) {
         setError(null);
       },
       err => {
-        setError(
-          'Failed to load finds. You might be offline or an error occurred.',
-        );
+        setError('Close Ocal and open it again. Your rocks are still on this phone.');
         console.error(err);
       },
     );

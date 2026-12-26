@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useState} from 'react';
 import {
   Alert,
   Image,
@@ -21,6 +21,7 @@ import {RockCardView} from './components/RockCardView';
 import {AskAlChat} from './components/AskAlChat';
 import {FieldNotesSection} from './components/FieldNotesSection';
 import {PhotoViewer} from './components/PhotoViewer';
+import {useAutoSavedNote} from './useAutoSavedNote';
 
 type Props = {
   item: FindRecord | null;
@@ -36,24 +37,13 @@ type Props = {
 export function FindDetailModal({item, onClose}: Props) {
   const {colors} = useTheme();
   const insets = useSafeAreaInsets();
-  const [note, setNote] = useState('');
+  const {note, setNote, flush} = useAutoSavedNote(item);
   const [viewerOpen, setViewerOpen] = useState(false);
   const {retry} = useIdentifyQueue();
-
-  useEffect(() => {
-    if (!item) return;
-    setNote(item.note ?? '');
-    // Only reset local note text when switching to a different find.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item?.id]);
 
   if (!item) return null;
 
   const toggleFavorite = () => localDb.updateFind(item.id, {favorite: !item.favorite});
-  const saveNote = () => {
-    const trimmed = note.trim() || null;
-    if (trimmed !== (item.note ?? null)) localDb.updateFind(item.id, {note: trimmed});
-  };
 
   const handleDelete = () => {
     Alert.alert('Delete this rock?', 'It will be gone from Ocal for good. A copy of the photo may still be in your phone gallery.', [
@@ -85,9 +75,9 @@ export function FindDetailModal({item, onClose}: Props) {
           style={[s.back, {borderColor: colors.text}]}
           onPress={onClose}
           accessibilityRole="button"
-          accessibilityLabel="Back to my rocks">
+          accessibilityLabel="Back">
           <Ionicons name="chevron-back" size={28} color={colors.text} />
-          <Text style={[s.backText, {color: colors.text}]}>My Rocks</Text>
+          <Text style={[s.backText, {color: colors.text}]}>Back</Text>
         </TouchableOpacity>
       </View>
 
@@ -120,10 +110,10 @@ export function FindDetailModal({item, onClose}: Props) {
         <AskAlChat find={item} colors={colors} />
 
         <View style={s.body}>
-          <FieldNotesSection note={note} setNote={setNote} onBlur={saveNote} colors={colors} />
+          <FieldNotesSection note={note} setNote={setNote} onBlur={flush} colors={colors} />
 
           <TouchableOpacity
-            style={[s.action, {borderColor: colors.border, backgroundColor: colors.card}]}
+            style={[s.action, {borderColor: colors.textSecondary, backgroundColor: colors.card}]}
             onPress={handleShare}
             accessibilityRole="button">
             <Ionicons name="share-outline" size={26} color={colors.text} />
@@ -164,7 +154,7 @@ const s = StyleSheet.create({
   topBar: {paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: 1},
   back: {
     alignSelf: 'flex-start',
-    minHeight: 52,
+    minHeight: 56,
     paddingLeft: 8,
     paddingRight: 18,
     borderRadius: 26,

@@ -24,7 +24,7 @@ export default function TabLayout() {
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
         },
-        tabBarLabelStyle: {fontSize: 16, fontWeight: '700'},
+        tabBarLabelStyle: {fontSize: 18, fontWeight: '700'},
         tabBarAllowFontScaling: false,
       }}>
       <Tabs.Screen

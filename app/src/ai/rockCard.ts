@@ -21,7 +21,10 @@ export type RockCard = {
   keeper: 'keeper' | 'storyteller' | 'leaverite';
   tumbles_well: boolean | null;
   fun_fact: string | null;
+  /** Questions from Al to the user. */
   al_wonders: string[];
+  /** Questions the user can tap to ask Al. Missing on older cards. */
+  ask_al?: string[] | null;
 };
 
 export type ChatTurn = {role: 'user' | 'assistant'; content: string; at: string};

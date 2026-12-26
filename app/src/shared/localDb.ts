@@ -110,6 +110,19 @@ export const deleteFind = async (findId: string): Promise<void> => {
   }
 };
 
+/** Removes many finds, all or nothing, with a single change notice. */
+export const deleteFinds = (findIds: string[]): Promise<void> =>
+  serialize(async () => {
+    if (findIds.length === 0) return;
+    const db = await getDb();
+    await db.runAsync(
+      `DELETE FROM finds WHERE id IN (${findIds.map(() => '?').join(',')})`,
+      findIds,
+    );
+    logger.add('localDb', `Finds deleted: ${findIds.length}`);
+    DeviceEventEmitter.emit(FINDS_CHANGED_EVENT);
+  });
+
 export const getAllFinds = async (): Promise<FindRecord[]> => {
   try {
     const db = await getDb();

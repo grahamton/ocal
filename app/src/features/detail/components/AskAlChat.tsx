@@ -52,19 +52,28 @@ export function AskAlChat({find, colors}: Props) {
     }
   };
 
-  const suggestions = turns.length === 0 ? card.al_wonders : [];
+  const suggestions = turns.length === 0 ? (card.ask_al ?? []) : [];
+  // Al speaks first. Older chats may start with his question sent as the user's.
+  const opener = turns[0]?.content === card.al_wonders[0] ? undefined : card.al_wonders[0];
 
   return (
     <View style={[s.box, {backgroundColor: colors.card, borderColor: colors.border}]}>
       <Text style={[s.title, {color: colors.text}]}>Ask Ranger Al</Text>
+      {!!opener && (
+        <View style={[s.bubble, s.alBubble, {backgroundColor: colors.background, borderColor: colors.accent}]}>
+          <Text style={[s.text, {color: colors.text}]}>{opener}</Text>
+        </View>
+      )}
       {turns.map((t, i) => (
         <View
           key={`${t.at}-${i}`}
+          accessible
+          accessibilityLabel={`${t.role === 'user' ? 'You' : 'Ranger Al'} said: ${t.content}`}
           style={[
             s.bubble,
             t.role === 'user'
               ? {alignSelf: 'flex-end', backgroundColor: colors.accent}
-              : {alignSelf: 'flex-start', backgroundColor: colors.background},
+              : [s.alBubble, {backgroundColor: colors.background, borderColor: colors.accent}],
           ]}>
           <Text style={[s.text, {color: t.role === 'user' ? colors.onAccent : colors.text}]}>
             {t.content}
@@ -73,7 +82,7 @@ export function AskAlChat({find, colors}: Props) {
       ))}
       {suggestions.length > 0 && (
         <Text style={[s.text, {color: colors.textSecondary}]}>
-          Tap a question, or type your own:
+          Answer Al below, or tap a question to ask him:
         </Text>
       )}
       {suggestions.map(q => (
@@ -87,7 +96,12 @@ export function AskAlChat({find, colors}: Props) {
           <Ionicons name="arrow-forward" size={24} color={colors.accent} />
         </TouchableOpacity>
       ))}
-      {sending && <ActivityIndicator color={colors.accent} />}
+      {sending && (
+        <View style={s.thinking} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.accent} />
+          <Text style={[s.text, {color: colors.text}]}>Al is thinking...</Text>
+        </View>
+      )}
       {error && <Text style={[s.text, {color: colors.danger}]}>{error}</Text>}
       <View style={s.inputRow}>
         <TextInput
@@ -95,7 +109,8 @@ export function AskAlChat({find, colors}: Props) {
           onChangeText={setDraft}
           placeholder="Type here..."
           placeholderTextColor={colors.textSecondary}
-          style={[s.input, {color: colors.text, borderColor: colors.border}]}
+          accessibilityLabel="Your message to Ranger Al"
+          style={[s.input, {color: colors.text, borderColor: colors.textSecondary}]}
           multiline
           editable={!sending}
         />
@@ -116,7 +131,9 @@ const s = StyleSheet.create({
   box: {borderWidth: 1, borderRadius: 16, padding: 16, margin: 16, gap: 10},
   title: {fontSize: 22, fontWeight: '800'},
   bubble: {maxWidth: '88%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10},
+  alBubble: {alignSelf: 'flex-start', borderWidth: 2},
   text: {fontSize: 18, lineHeight: 26},
+  thinking: {flexDirection: 'row', alignItems: 'center', gap: 10},
   starter: {
     minHeight: 60,
     borderWidth: 2,
@@ -139,6 +156,6 @@ const s = StyleSheet.create({
     paddingVertical: 12,
     fontSize: 18,
   },
-  send: {minWidth: 84, height: 60, borderRadius: 18, alignItems: 'center', justifyContent: 'center'},
+  send: {minWidth: 84, minHeight: 60, paddingHorizontal: 12, borderRadius: 18, alignItems: 'center', justifyContent: 'center'},
   sendText: {color: '#fff', fontSize: 18, fontWeight: '800'},
 });

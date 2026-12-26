@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  text: {fontSize: 18, fontWeight: '800', fontFamily: 'Outfit_800ExtraBold'},
+  text: {textAlign: 'center', fontSize: 18, fontWeight: '800', fontFamily: 'Outfit_800ExtraBold'},
 });
