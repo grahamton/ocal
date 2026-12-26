@@ -7,11 +7,9 @@ import {ThemeColors} from '@/shared/ThemeContext';
 
 interface Props {
   item: FindRecord;
-  isSelected?: boolean;
   cardWidth: number;
   colors: ThemeColors;
   onPress: () => void;
-  onLongPress?: () => void;
 }
 
 const noNameLabel = ({status, aiError}: FindRecord) => {
@@ -23,11 +21,9 @@ const noNameLabel = ({status, aiError}: FindRecord) => {
 
 export function GridItem({
   item,
-  isSelected = false,
   cardWidth,
   colors,
   onPress,
-  onLongPress,
 }: Props) {
   const aiResult = item.card ?? null;
   const displayLabel = item.label || aiResult?.name || noNameLabel(item);
@@ -39,14 +35,12 @@ export function GridItem({
         {
           width: cardWidth,
           backgroundColor: colors.card,
-          borderColor: isSelected ? colors.accent : colors.border,
+          borderColor: colors.border,
         },
-        isSelected && {borderWidth: 3},
       ]}
       activeOpacity={0.85}
       accessibilityRole="button"
       accessibilityLabel={`${displayLabel}${item.favorite ? ', favorite' : ''}`}
-      onLongPress={onLongPress}
       onPress={onPress}>
       {item.aiError === PHOTO_MISSING ? (
         <View style={[styles.image, styles.noPhoto]}>
@@ -59,12 +53,6 @@ export function GridItem({
       {item.favorite && (
         <View style={styles.favoriteBadge}>
           <Ionicons name="star" size={24} color="#fbbf24" />
-        </View>
-      )}
-
-      {isSelected && (
-        <View style={styles.selectionOverlay}>
-          <Ionicons name="checkmark-circle" size={32} color={colors.accent} />
         </View>
       )}
 
@@ -108,14 +96,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 5,
-  },
-  selectionOverlay: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    zIndex: 10,
   },
   cardBody: {
     padding: 12,

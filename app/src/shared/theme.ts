@@ -1,5 +1,3 @@
-import {TextStyle} from 'react-native';
-
 export type ThemeMode = 'journal' | 'high-contrast';
 
 // 1. Journal Mode (Analog/Warm)
@@ -28,40 +26,4 @@ export const PALETTE_HIGH_CONTRAST = {
   accentSecondary: '#06b6d4', // Cyan
   danger: '#FF0000', // Pure Red
   success: '#00FF00', // Pure Green
-};
-
-export const THEME = {
-  // Default to Journal for initial static usage (will be overridden by Context)
-  colors: PALETTE_JOURNAL,
-  typography: {
-    header: {
-      fontSize: 32,
-      fontWeight: '800' as TextStyle['fontWeight'],
-      fontFamily: 'Outfit_800ExtraBold',
-      color: PALETTE_JOURNAL.text,
-    },
-    subHeader: {
-      fontSize: 20,
-      fontWeight: '700' as TextStyle['fontWeight'],
-      fontFamily: 'Outfit_700Bold',
-      color: PALETTE_JOURNAL.text,
-    },
-    body: {
-      fontSize: 18,
-      fontFamily: 'Outfit_400Regular',
-      color: PALETTE_JOURNAL.textSecondary,
-    },
-    label: {
-      fontSize: 14,
-      fontWeight: '700' as TextStyle['fontWeight'],
-      fontFamily: 'Outfit_700Bold',
-      textTransform: 'uppercase' as TextStyle['textTransform'],
-      letterSpacing: 1,
-      color: PALETTE_JOURNAL.text,
-    },
-  },
-  layout: {
-    padding: 20,
-    borderRadius: 16, // Slightly sharper than 24
-  },
 };

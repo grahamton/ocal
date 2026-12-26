@@ -1,4 +1,4 @@
-import {FindRecord} from '@/shared/types';
+import type {FindRecord} from '@/shared/types';
 
 export type GalleryRow =
   | {type: 'day'; key: string; label: string}

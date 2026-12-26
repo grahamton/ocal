@@ -266,18 +266,6 @@ const addFindToSessionUnsafe = async (
   }
 };
 
-export const deleteSession = async (sessionId: string): Promise<void> => {
-  try {
-    const db = await getDb();
-    await db.runAsync('DELETE FROM sessions WHERE id = ?', sessionId);
-    logger.add('localDb', `Session deleted: ${sessionId}`);
-    DeviceEventEmitter.emit(SESSIONS_CHANGED_EVENT);
-  } catch (error) {
-    logger.error('LocalDb: Failed to delete session', {sessionId, error});
-    throw error;
-  }
-};
-
 export const subscribeToSessions = (
   callback: (sessions: Session[]) => void,
   onError: (error: Error) => void,
